@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: rehla
+      POSTGRES_USER: rehla
+      POSTGRES_PASSWORD: rehla_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - rehla_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rehla -d rehla"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://rehla:rehla_password@postgres:5432/rehla
+      JWT_SECRET: change-this-development-secret
+      CORS_ORIGIN: http://localhost:8765
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  rehla_postgres:
